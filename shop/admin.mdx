@@ -1,0 +1,69 @@
+---
+title: "Admin panel"
+description: "Staff-only management endpoints and shop reports."
+---
+
+All endpoints on this page require a staff account (`is_staff: true` from login).
+A normal customer gets `403`.
+
+## Shop reports
+
+### Sales overview
+
+`GET /api/v1/shop/admin/stats/`
+
+```json
+{
+  "sales": {"paid_orders": 12, "revenue_usd": "340.00", "revenue_irt": "1250000"},
+  "orders_by_status": {"pending": 3, "paid": 12, "cancelled": 1},
+  "top_selling_products": [
+    {"product_name": "Gemini Plus", "provider": "akunding", "units": 5, "revenue": "4.50"}
+  ],
+  "catalog": {"products": 67, "active": 20, "in_stock": 14, "low_stock": 2},
+  "payments_requiring_reconciliation": 0
+}
+```
+
+Only `paid` and `fulfilled` orders count as sales. Revenue is split by currency.
+
+### Daily revenue
+
+`GET /api/v1/shop/admin/stats/daily/?days=30`
+
+`days` is 1–365 (default 30). One row per day and currency:
+
+```json
+{"date": "2026-12-05", "currency": "USD", "orders": 3, "revenue": "120.00"}
+```
+
+### Stock report
+
+`GET /api/v1/shop/admin/stock/?available=true`
+
+Active products with `stock_quantity`, `committed_quantity`, `available` and the
+last adjustment time. `available=true` filters to sellable products. Max 500 rows.
+
+## Tickets
+
+CRUD at `/api/v1/panel/tickets/`, staff replies at
+`/api/v1/panel/tickets/{uuid}/messages/`, attachment download at
+`/api/v1/panel/tickets/attachments/{uuid}/` (session or bearer auth).
+
+## Users
+
+CRUD at `/api/v1/panel/users/` with filtering (`username`, `email`, `is_active`,
+`is_staff`, join date range), search and the `stat_field` grouping parameter.
+
+## Notifications, feedback and discounts
+
+| Path | Purpose |
+| --- | --- |
+| `/api/v1/panel/notifications/` | Manage notifications |
+| `/api/v1/panel/notifications/send-broadcast/` | Send to all users |
+| `/api/v1/panel/feedbacks/` | All feedback |
+| `/api/v1/panel/discounts/` | Discount codes |
+
+## Django admin
+
+`/admin/` (HTML, staff only) provides catalog editing, stock adjustment with an
+audited reason, orders, inventory movements, wallets and supplier snapshots.

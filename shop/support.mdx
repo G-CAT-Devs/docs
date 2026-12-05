@@ -1,0 +1,64 @@
+---
+title: "Support"
+description: "Tickets, messages, attachments, notifications and feedback for customers."
+---
+
+All endpoints require authentication and are scoped to the signed-in customer.
+
+## Tickets
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/dashboard/tickets/` | List my tickets |
+| `POST` | `/api/v1/dashboard/tickets/` | Create a ticket |
+| `GET` | `/api/v1/dashboard/tickets/{uuid}/` | One ticket |
+| `PATCH` | `/api/v1/dashboard/tickets/{uuid}/` | Update allowed fields |
+| `DELETE` | `/api/v1/dashboard/tickets/{uuid}/` | Delete |
+| `POST` | `/api/v1/dashboard/tickets/{uuid}/set-status/` | Change status |
+
+Create a ticket (`multipart/form-data` when you attach files):
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `title` | string | yes |
+| `ticket_type` | uuid | yes |
+| `priority` | enum | no (`low`, `normal`, `high`, `urgent`) |
+| `text` | string | yes (first message) |
+| `attachments` | file(s) | no, repeat the field for several files |
+
+## Messages
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET/POST` | `/api/v1/dashboard/tickets/{uuid}/messages/` | List / reply |
+| `GET/PATCH/DELETE` | `/api/v1/dashboard/tickets/messages/{uuid}/` | One message |
+
+## Attachments
+
+`GET /api/v1/dashboard/tickets/attachments/{uuid}/`
+
+The bearer token is required. Files are stored privately; the response is
+streamed with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
+A missing file or someone else's attachment is `404`.
+
+## Notifications
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/dashboard/notifications/` | List mine |
+| `GET` | `/api/v1/dashboard/notifications/{id}/` | One notification |
+| `POST` | `/api/v1/dashboard/notifications/{id}/mark-seen/` | Mark one as seen |
+| `POST` | `/api/v1/dashboard/notifications/mark-all-seen/` | Mark all as seen |
+| `GET` | `/api/v1/dashboard/notifications/unread/` | Unread only |
+
+## Feedback
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET/POST` | `/api/v1/dashboard/feedbacks/` | List / submit feedback |
+| `GET` | `/api/v1/dashboard/feedbacks/{id}/` | One feedback |
+
+<Note>
+  These routers also expose DRF's optional `.{format}` suffix (for example
+  `.../tickets.json`). Ignore it and use the plain path.
+</Note>

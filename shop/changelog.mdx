@@ -1,0 +1,33 @@
+---
+title: "Changelog"
+description: "API changes over time."
+---
+
+Follow [semantic-ish versioning](https://semver.org) for the API surface: additive
+changes are minor, breaking changes are major.
+
+## v1 (current)
+
+Initial documented release:
+
+- JWT authentication: register, login, refresh, logout.
+- Public read-only catalog (categories, products).
+- Customer orders with server-side pricing, atomic stock reservation and
+  idempotency; cancellation while pending.
+- Payments: ZarinPal (IRT) and NOWPayments (USD), disabled until configured.
+- Wallet read for customers; staff adjustments with an append-only ledger.
+- Profile management.
+- Support tickets, messages, private attachments, notifications and feedback.
+- Staff panel and shop sales/stock reports.
+- Optional GCAT central login endpoints (not production-enabled).
+
+### Planned (not yet available)
+
+These will be added with their own changelog entries when they ship:
+
+- Wallet payment at checkout.
+- Supplier code delivery through the API.
+- Automatic supplier purchase after payment.
+- Discount codes at checkout.
+- Email/phone verification and password reset.
+- Central GCAT login in production.

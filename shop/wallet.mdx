@@ -1,0 +1,72 @@
+---
+title: "Wallet"
+description: "Customer wallet balance and ledger. Staff can adjust balances."
+---
+
+Each user has one wallet in `IRT` or `USD`. Every change is written to an
+append-only ledger; entries are never edited or deleted.
+
+## My wallet
+
+`GET /api/v1/wallet/` (authenticated)
+
+```json
+{
+  "id": "uuid",
+  "user": 1,
+  "username": "ali",
+  "balance": "125000.00",
+  "currency": "IRT",
+  "updated_at": "2026-12-05T20:13:43Z"
+}
+```
+
+The wallet is created on first access with a zero balance.
+
+## My transactions
+
+`GET /api/v1/wallet/transactions/` (authenticated, paginated)
+
+```json
+{
+  "id": "uuid",
+  "kind": "deposit",
+  "kind_display": "Deposit",
+  "amount": "50000.00",
+  "balance_after": "175000.00",
+  "note": "manual top-up",
+  "order": null,
+  "created_at": "2026-12-05T20:13:43Z"
+}
+```
+
+Transaction kinds: `deposit`, `withdrawal`, `adjustment`, `purchase`, `refund`.
+
+## Staff: all wallets
+
+`GET /api/v1/wallet/staff/` and `GET /api/v1/wallet/staff/{uuid}/` (staff only)
+
+Same wallet fields as above; `403` for non-staff.
+
+## Staff: adjust a balance
+
+`POST /api/v1/wallet/staff/{uuid}/adjust/` (staff only)
+
+```json
+{"amount": "25000.00", "kind": "deposit", "note": "bank transfer 1234"}
+```
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `amount` | decimal | yes | Nonzero, 2 decimals. Negative withdraws. |
+| `kind` | enum | yes | One of the kinds above |
+| `note` | string | no | Max 300 chars |
+
+Returns `201` with the ledger entry. `400` if the amount is invalid or the
+balance is insufficient: a balance can never go below zero, even under
+concurrency.
+
+<Warning>
+  Wallet payment at checkout is not implemented yet. Customers can read their
+  wallet, but only staff can change it.
+</Warning>

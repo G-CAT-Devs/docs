@@ -17,6 +17,26 @@
           "quickstart",
           "ARCHITECTURE"
         ]
+      },
+      {
+        "group": "Shop API",
+        "pages": [
+          "shop/index",
+          "shop/quickstart",
+          "shop/authentication",
+          "shop/conventions",
+          "shop/errors",
+          "shop/catalog",
+          "shop/orders",
+          "shop/payments",
+          "shop/wallet",
+          "shop/profile",
+          "shop/support",
+          "shop/admin",
+          "shop/integrations",
+          "shop/status-codes",
+          "shop/changelog"
+        ]
       }
     ],
     "global": {
@@ -30,6 +50,11 @@
           "anchor": "Chat",
           "icon": "bot-message-square",
           "href": "https://chat.gcat.ir"
+        },
+        {
+          "anchor": "Shop API",
+          "icon": "store",
+          "href": "/shop/index"
         }
       ]
     }

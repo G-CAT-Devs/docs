@@ -1,0 +1,89 @@
+---
+title: "Conventions"
+description: "Response envelope, pagination, filtering, money types and idempotency."
+---
+
+## Response envelope
+
+Most JSON endpoints are wrapped by the API renderer:
+
+```json
+{
+  "status": true,
+  "message": "The operation was successful",
+  "data": {}
+}
+```
+
+On error, `status` is `false`, `data` is empty and `errors` contains details:
+
+```json
+{
+  "status": false,
+  "message": "Field username: This field is required.",
+  "data": [],
+  "errors": {"username": ["This field is required."]}
+}
+```
+
+<Warning>
+  Not every response uses the envelope: payment gateway callbacks and
+  NOWPayments IPN return plain JSON, and Django admin returns HTML. Check the
+  endpoint page.
+</Warning>
+
+## Pagination
+
+List endpoints share one paginator (`page`, `page_size`, max 100):
+
+```json
+{
+  "result_count": 10,
+  "total_pages": 3,
+  "next_page": "https://api-shop.gcat.ir/api/v1/shop/products/?page=2",
+  "previous_page": null,
+  "has_next": true,
+  "has_previous": false,
+  "total_results": 25,
+  "current_page": 1,
+  "results": []
+}
+```
+
+## Filtering, search and ordering
+
+Only the parameters documented on each endpoint are accepted. Unknown filter
+fields are ignored, never interpreted as ORM lookups. Typical ones:
+
+- `search=<text>`
+- `ordering=field` or `ordering=-field`
+- explicit filter fields such as `currency=USD`.
+
+## Money
+
+| Currency | Meaning | Format |
+| --- | --- | --- |
+| `IRT` | Iranian toman | Whole number, e.g. `"125000"` |
+| `USD` | US dollar | Two decimals, e.g. `"56.25"` |
+
+Amounts are decimal strings, not floats. Never compare them as floats.
+All items in one order must use the same currency.
+
+## Identifiers
+
+- Shop objects (products, orders, wallet, ...) use UUIDs.
+- Users and tickets use integer IDs.
+- Always treat IDs as opaque strings.
+
+## Idempotency (orders)
+
+`POST /api/v1/shop/orders/` requires an `Idempotency-Key` header:
+
+- 1 to 128 visible ASCII characters, no spaces.
+- Unique per intended purchase; reuse it only to retry the same request.
+- Same key + same body: the original order is returned (`200` instead of `201`).
+- Same key + different body: `409`, and no extra stock is reserved.
+
+## Time
+
+Timestamps are ISO 8601 with timezone (`2026-12-05T20:13:43Z`). The server stores UTC.

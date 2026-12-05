@@ -1,0 +1,108 @@
+---
+title: "Authentication"
+description: "JWT access and refresh tokens, and the optional GCAT central login."
+---
+
+The API uses JSON Web Tokens (SimpleJWT).
+
+## Token lifecycle
+
+| Item | Default lifetime |
+| --- | --- |
+| Access token | 60 minutes |
+| Refresh token | 7 days |
+
+Refresh tokens rotate: each refresh returns a new refresh token and blacklists
+the old one. Store tokens securely (server memory or a protected cookie), never
+in a URL.
+
+## Endpoints
+
+### Register
+
+`POST /api/v1/auth/register/`
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `username` | string | yes | Letters, digits, `-` and `_` |
+| `email` | string | yes | |
+| `password` | string | yes | Validated by Django password validators |
+| `password_confirm` | string | yes | Must equal `password` |
+| `first_name` | string | no | Max 150 |
+| `last_name` | string | no | Max 150 |
+| `profile_image` | file | no | Multipart; PNG/JPG/JPEG up to 5 MB |
+
+Returns `201` with the created user.
+
+### Log in
+
+`POST /api/v1/auth/login/`
+
+```json
+{"username": "ali", "password": "a-strong-password"}
+```
+
+```json
+{
+  "access": "<jwt>",
+  "refresh": "<jwt>",
+  "user": {
+    "id": 1,
+    "username": "ali",
+    "email": "ali@example.com",
+    "first_name": "",
+    "last_name": "",
+    "is_staff": false,
+    "profile_image_url": null
+  }
+}
+```
+
+`is_staff` is `true` for staff accounts: only those can call the [admin](/shop/admin) endpoints.
+
+### Refresh
+
+`POST /api/v1/auth/login/refresh/`
+
+```json
+{"refresh": "<refresh>"}
+```
+
+Returns a new `access` (and a rotated `refresh`).
+
+### Log out
+
+`POST /api/v1/auth/logout/` (authenticated)
+
+```json
+{"refresh": "<refresh>"}
+```
+
+Blacklists the refresh token and returns `204`. Send **your own** refresh token.
+
+Rate limits: login `5/minute`, register `5/hour`, per IP address.
+
+## Using the token
+
+```
+Authorization: Bearer <access>
+```
+
+A missing or invalid token returns `401`. A valid token without permission
+(e.g. a customer on a staff endpoint) returns `403`.
+
+## Optional: GCAT central login
+
+The API can sign users in through the central `auth.gcat.ir` identity provider
+(OpenID Connect). This is **not enabled in production yet**: the provider must
+first register the shop client and actually enforce PKCE. The endpoints exist:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/auth/central/start/` | Start sign-in (browser navigation) |
+| `GET` | `/api/v1/auth/central/csrf/` | Get a CSRF token for the POSTs below |
+| `POST` | `/api/v1/auth/central/link/start/` | Link central identity to a local account (Bearer + CSRF) |
+| `GET` | `/api/v1/auth/central/callback/` | Provider callback (browser only) |
+| `POST` | `/api/v1/auth/central/complete/` | Exchange the one-time completion for JWTs (CSRF) |
+
+Until central login is enabled, use register/login above.

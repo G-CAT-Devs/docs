@@ -1,0 +1,83 @@
+---
+title: "Catalog"
+description: "Browse categories and products. Public: no token required."
+---
+
+The catalog is read-only through the API. Staff manage it in the Django admin.
+
+## Category
+
+### List categories
+
+`GET /api/v1/shop/categories/`
+
+Only active categories are returned.
+
+| Query | Type | Description |
+| --- | --- | --- |
+| `search` | string | Match on category name |
+| `ordering` | string | `name`, `created_at` |
+| `page`, `page_size` | int | Pagination |
+
+```json
+{
+  "id": "211721c3-d2a5-4364-ab7a-5979394c12a1",
+  "name": "AI subscriptions",
+  "slug": "ai-subscriptions",
+  "description": ""
+}
+```
+
+### Retrieve a category
+
+`GET /api/v1/shop/categories/{uuid}/` : `200` or `404` (inactive/unknown).
+
+## Product
+
+### List products
+
+`GET /api/v1/shop/products/`
+
+Only active products in active categories are returned.
+
+| Query | Type | Values |
+| --- | --- | --- |
+| `category__slug` | string | Category slug |
+| `currency` | string | `IRT`, `USD` |
+| `kind` | string | `subscription`, `license` |
+| `search` | string | Product name or description |
+| `ordering` | string | `name`, `price`, `created_at` |
+| `page`, `page_size` | int | Pagination |
+
+```json
+{
+  "id": "5e2fb643-9e3b-43e7-9edb-0b9b6548990b",
+  "category": "211721c3-d2a5-4364-ab7a-5979394c12a1",
+  "name": "Runway Pro 12m",
+  "slug": "aix-runway-pro-12m",
+  "description": "Runway Pro 12m\n2250 credits per month\nDuration: 12 months",
+  "kind": "subscription",
+  "price": "56.25",
+  "currency": "USD",
+  "stock_quantity": 3
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `price` | Current selling price (decimal string) |
+| `currency` | `IRT` (toman) or `USD` |
+| `stock_quantity` | Units available to sell right now. `0` means out of stock. |
+
+Supplier names, cost, and internal codes are never exposed.
+
+### Retrieve a product
+
+`GET /api/v1/shop/products/{uuid}/`
+
+Returns the same object, or `404` if the product/category is inactive or unknown.
+
+<Warning>
+  Stock changes constantly. Treat `stock_quantity` as advisory and be ready
+  for `400` "Insufficient stock" when creating the order.
+</Warning>

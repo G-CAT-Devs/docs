@@ -1,0 +1,115 @@
+---
+title: "Status codes"
+description: "Every endpoint at a glance."
+---
+
+`Auth` = bearer JWT required · `Staff` = staff account required · `Public` = no token.
+
+## Authentication
+
+| Method | Path | Access |
+| --- | --- | --- |
+| `POST` | `/api/v1/auth/register/` | Public |
+| `POST` | `/api/v1/auth/login/` | Public |
+| `POST` | `/api/v1/auth/login/refresh/` | Public (valid refresh) |
+| `POST` | `/api/v1/auth/logout/` | Auth |
+| `GET` | `/api/v1/auth/central/start/` | Public (browser) |
+| `GET` | `/api/v1/auth/central/csrf/` | Public |
+| `POST` | `/api/v1/auth/central/link/start/` | Auth + CSRF |
+| `GET` | `/api/v1/auth/central/callback/` | Public (provider browser callback) |
+| `POST` | `/api/v1/auth/central/complete/` | CSRF + browser-bound ticket |
+
+## Catalog (public)
+
+| Method | Path |
+| --- | --- |
+| `GET` | `/api/v1/shop/categories/` |
+| `GET` | `/api/v1/shop/categories/{uuid}/` |
+| `GET` | `/api/v1/shop/products/` |
+| `GET` | `/api/v1/shop/products/{uuid}/` |
+
+## Orders (auth)
+
+| Method | Path |
+| --- | --- |
+| `GET`, `POST` | `/api/v1/shop/orders/` |
+| `GET` | `/api/v1/shop/orders/{uuid}/` |
+| `POST` | `/api/v1/shop/orders/{uuid}/cancel/` |
+
+## Payments
+
+| Method | Path | Access |
+| --- | --- | --- |
+| `POST` | `/api/v1/shop/payments/initiate/` | Auth |
+| `GET` | `/api/v1/shop/payments/zarinpal/callback/` | ZarinPal only |
+| `POST` | `/api/v1/shop/payments/nowpayments/ipn/` | NOWPayments only (signed) |
+
+## Wallet
+
+| Method | Path | Access |
+| --- | --- | --- |
+| `GET` | `/api/v1/wallet/` | Auth |
+| `GET` | `/api/v1/wallet/transactions/` | Auth |
+| `GET` | `/api/v1/wallet/staff/` | Staff |
+| `GET` | `/api/v1/wallet/staff/{uuid}/` | Staff |
+| `POST` | `/api/v1/wallet/staff/{uuid}/adjust/` | Staff |
+
+## Profile
+
+| Method | Path | Access |
+| --- | --- | --- |
+| `GET`, `PATCH` | `/api/v1/accounts/profile/` | Auth |
+
+## Support (auth)
+
+| Method | Path |
+| --- | --- |
+| `GET`, `POST` | `/api/v1/dashboard/tickets/` |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/dashboard/tickets/{uuid}/` |
+| `POST` | `/api/v1/dashboard/tickets/{uuid}/set-status/` |
+| `GET`, `POST` | `/api/v1/dashboard/tickets/{uuid}/messages/` |
+| `GET`, `PATCH`, `DELETE` | `/api/v1/dashboard/tickets/messages/{uuid}/` |
+| `GET` | `/api/v1/dashboard/tickets/attachments/{uuid}/` |
+| `GET` | `/api/v1/dashboard/notifications/` |
+| `GET` | `/api/v1/dashboard/notifications/{id}/` |
+| `POST` | `/api/v1/dashboard/notifications/{id}/mark-seen/` |
+| `POST` | `/api/v1/dashboard/notifications/mark-all-seen/` |
+| `GET` | `/api/v1/dashboard/notifications/unread/` |
+| `GET`, `POST` | `/api/v1/dashboard/feedbacks/` |
+| `GET` | `/api/v1/dashboard/feedbacks/{id}/` |
+
+## Admin panel (staff)
+
+| Method | Path |
+| --- | --- |
+| `GET` | `/api/v1/shop/admin/stats/` |
+| `GET` | `/api/v1/shop/admin/stats/daily/` |
+| `GET` | `/api/v1/shop/admin/stock/` |
+| CRUD | `/api/v1/panel/tickets/` |
+| `GET`, `POST` | `/api/v1/panel/tickets/{uuid}/messages/` |
+| `GET` | `/api/v1/panel/tickets/attachments/{uuid}/` |
+| CRUD | `/api/v1/panel/users/` |
+| CRUD | `/api/v1/panel/notifications/` |
+| `POST` | `/api/v1/panel/notifications/send-broadcast/` |
+| CRUD | `/api/v1/panel/feedbacks/` |
+| CRUD | `/api/v1/panel/discounts/` |
+
+## Suppliers
+
+| Method | Path | Access | Note |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/shop/suppliers/items/{uuid}/delivery/` | Auth | Always `404` for now |
+
+## Operations
+
+| Method | Path | Access |
+| --- | --- | --- |
+| `GET` | `/health/` | Public |
+| `GET` | `/ready/` | Public |
+| `GET` | `/` , `/redoc/` | Public (only when `DEBUG=True`) |
+| — | `/admin/` | Staff (HTML) |
+
+<Note>
+  DRF routers also accept an optional `.{format}` suffix (e.g. `.json`) on
+  many list/detail routes. Use the plain paths.
+</Note>

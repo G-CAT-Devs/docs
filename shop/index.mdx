@@ -1,0 +1,62 @@
+---
+title: "GCAT Shop API"
+description: "Build a shop frontend, a Telegram bot, or any other client on top of the GCAT Shop backend."
+---
+
+The GCAT Shop API is a REST API for a digital-goods store. Customers browse a
+catalog of subscriptions and licenses, place orders, pay with Iranian or crypto
+gateways, and keep a wallet balance. Staff manage the catalog, orders, support
+tickets and reports.
+
+Use it to build:
+
+- a web shop frontend (Next.js, React, ...),
+- a Telegram bot that sells to customers,
+- an internal admin tool for your team.
+
+## Base URL
+
+| Environment | URL |
+| --- | --- |
+| Production | `https://api-shop.gcat.ir` |
+| Local development | `http://127.0.0.1:8000` |
+
+All paths in this documentation start with `/api/v1/` unless stated otherwise.
+
+## How this documentation is organized
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/shop/quickstart">
+    Make your first request in a few minutes.
+  </Card>
+  <Card title="Authentication" icon="key" href="/shop/authentication">
+    Get a JWT and use it on protected endpoints.
+  </Card>
+  <Card title="Conventions" icon="list-check" href="/shop/conventions">
+    Response envelope, pagination, filtering, idempotency.
+  </Card>
+  <Card title="Errors" icon="triangle-exclamation" href="/shop/errors">
+    Error format, common errors and what to do about them.
+  </Card>
+</CardGroup>
+
+## API areas
+
+| Area | Prefix | Who can use it |
+| --- | --- | --- |
+| Catalog | `/api/v1/shop/categories/`, `/api/v1/shop/products/` | Anyone (no token) |
+| Orders | `/api/v1/shop/orders/` | Signed-in customers |
+| Payments | `/api/v1/shop/payments/` | Customers to start; gateways call the callbacks |
+| Wallet | `/api/v1/wallet/` | Customers (own wallet), staff (all wallets) |
+| Profile | `/api/v1/accounts/profile/` | Signed-in customers |
+| Support | `/api/v1/dashboard/` | Signed-in customers |
+| Admin panel | `/api/v1/panel/`, `/api/v1/shop/admin/` | Staff only |
+| Health | `/health/`, `/ready/` | Operators and load balancers |
+
+## Honest scope
+
+The API is documented as it exists today. Some features are deliberately not
+implemented yet (for example paying an order from the wallet, or receiving
+supplier delivery codes through the API); they are listed on each page and in
+[Integrations](/shop/integrations) so you never build against something that
+does not exist.

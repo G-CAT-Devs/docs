@@ -1,0 +1,28 @@
+---
+title: "Profile"
+description: "Read and update the signed-in user's profile."
+---
+
+## Get my profile
+
+`GET /api/v1/accounts/profile/` (authenticated)
+
+## Update my profile
+
+`PATCH /api/v1/accounts/profile/` (authenticated)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `username` | string | Letters, digits, `-`, `_` |
+| `email` | string | |
+| `first_name`, `last_name` | string | |
+| `profile_image` | file | Multipart; PNG/JPG/JPEG up to 5 MB |
+| `password` + `password_confirm` | string | Both required together |
+| `current_password` | string | Required when changing the password |
+
+Changing the password invalidates nothing automatically: existing JWTs stay
+valid until they expire, so log out on other devices by blacklisting the
+refresh token (`/api/v1/auth/logout/`).
+
+You cannot change `id`, `is_staff`, `is_superuser` or another user's profile:
+those fields are ignored or rejected.

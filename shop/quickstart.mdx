@@ -1,0 +1,74 @@
+---
+title: "Quickstart"
+description: "Register, log in, browse products and place a first order."
+---
+
+This page takes you from zero to a created order with real API calls.
+
+## Prerequisites
+
+- Network access to the API host.
+- A tool to send HTTP requests: `curl`, Postman, or an HTTP library.
+- No API key is needed for catalog browsing. Orders need a signed-in user.
+
+## 1. Register
+
+```bash
+curl -X POST "https://api-shop.gcat.ir/api/v1/auth/register/" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "ali",
+    "email": "ali@example.com",
+    "password": "a-strong-password",
+    "password_confirm": "a-strong-password"
+  }'
+```
+
+## 2. Log in and keep the tokens
+
+```bash
+curl -X POST "https://api-shop.gcat.ir/api/v1/auth/login/" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "ali", "password": "a-strong-password"}'
+```
+
+The response contains `access`, `refresh` and `user`. Send the access token on
+every protected request:
+
+```
+Authorization: Bearer <access>
+```
+
+## 3. Browse the catalog (no token needed)
+
+```bash
+curl "https://api-shop.gcat.ir/api/v1/shop/products/?currency=USD&ordering=price"
+```
+
+## 4. Create an order
+
+Use the `id` of a product that has `stock_quantity` greater than zero.
+
+```bash
+curl -X POST "https://api-shop.gcat.ir/api/v1/shop/orders/" \
+  -H "Authorization: Bearer <access>" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 0b8e6f1a-93c4-4f7d-a2e5-6c1d4b9f7a20" \
+  -d '{"items": [{"product": "<product uuid>", "quantity": 1}]}'
+```
+
+The server calculates prices and reserves stock. Never send a price or a status.
+
+## 5. Refresh the token when it expires
+
+```bash
+curl -X POST "https://api-shop.gcat.ir/api/v1/auth/login/refresh/" \
+  -H "Content-Type: application/json" \
+  -d '{"refresh": "<refresh>"}'
+```
+
+<Tip>
+  Keep the `Idempotency-Key` for retries. If the request times out, send the
+  exact same request with the same key: you get the same order, never a second
+  one.
+</Tip>

@@ -1,0 +1,85 @@
+---
+title: "Orders"
+description: "Create, list, read and cancel orders. All endpoints require authentication."
+---
+
+Every order endpoint is scoped to the signed-in customer: you only see your own orders.
+
+## Order statuses
+
+| Status | Meaning | Can the customer cancel? |
+| --- | --- | --- |
+| `pending` | Created; stock reserved; not paid | Yes |
+| `payment_pending` | Payment started at the gateway | No: wait for reconciliation |
+| `paid` | Payment verified by the gateway | No |
+| `fulfilled` | Delivered | No |
+| `cancelled` | Cancelled; reserved stock returned | — |
+
+Statuses are changed by the payment service, never by the client.
+
+## Create an order
+
+`POST /api/v1/shop/orders/` · `Content-Type: application/json`
+
+**Required header:** `Idempotency-Key` (1–128 visible ASCII characters).
+
+```json
+{"items": [{"product": "5e2fb643-9e3b-43e7-9edb-0b9b6548990b", "quantity": 1}]}
+```
+
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `items` | array | yes | 1–100 items, each product at most once |
+| `items[].product` | uuid | yes | An active product |
+| `items[].quantity` | int | yes | 1 to 2147483647 |
+
+What the server does:
+
+1. Validates the items and rejects unknown fields (including price or status).
+2. Locks the products, checks that they are active and in stock.
+3. Rejects orders that mix currencies.
+4. Calculates the total from the catalog: the price you send is ignored because none is accepted.
+5. Reserves stock atomically (two buyers cannot oversell the last unit).
+6. Creates the order and its item snapshots (product name and unit price are frozen).
+
+Responses: `201` created, `200` idempotent replay, `400` invalid items / no stock / mixed currency, `401` not signed in, `409` key reused with a different body, `503` inventory busy (retry with the same key).
+
+## List my orders
+
+`GET /api/v1/shop/orders/`
+
+```json
+{
+  "id": "c0e88cef-6e35-4fa0-831e-f7699853b789",
+  "status": "pending",
+  "total_amount": "56.25",
+  "currency": "USD",
+  "items": [
+    {
+      "id": "a1f...",
+      "product": "5e2fb643-9e3b-43e7-9edb-0b9b6548990b",
+      "product_name": "Runway Pro 12m",
+      "quantity": 1,
+      "unit_price": "56.25",
+      "total_price": "56.25"
+    }
+  ],
+  "created_at": "2026-12-05T20:13:43Z",
+  "updated_at": "2026-12-05T20:13:43Z"
+}
+```
+
+## Retrieve an order
+
+`GET /api/v1/shop/orders/{uuid}/` : your order, or `404`.
+
+## Cancel an order
+
+`POST /api/v1/shop/orders/{uuid}/cancel/`
+
+Only while `pending`. Reserved stock is returned exactly once.
+`409` if payment already started (the payment may be in flight).
+
+<Note>
+  Updates and deletes are not allowed: `PATCH`, `PUT` and `DELETE` return `405`.
+</Note>

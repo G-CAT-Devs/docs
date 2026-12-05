@@ -1,0 +1,58 @@
+---
+title: "Errors"
+description: "HTTP status codes, the error format and how to handle each case."
+---
+
+## HTTP status codes
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `200` | OK | |
+| `201` | Created | |
+| `204` | No content (e.g. logout) | |
+| `400` | Invalid input | Read `errors` and fix the request |
+| `401` | Missing/invalid token | Log in again or refresh |
+| `403` | Authenticated, not allowed | The account lacks permission (e.g. not staff) |
+| `404` | Not found or not yours | Never retry with another ID guessing |
+| `405` | Method not allowed | Check the endpoint page |
+| `409` | State conflict | Re-read the resource; do not retry blindly |
+| `429` | Rate limited | Wait for `Retry-After` seconds |
+| `500` | Server error | Retry later; the body is generic on purpose |
+| `503` | Temporarily unavailable / uncertain payment | Retry later with the same idempotency key |
+
+## Error body
+
+DRF errors are wrapped by the renderer (see [Conventions](/shop/conventions)):
+
+```json
+{
+  "status": false,
+  "message": "Insufficient stock or product unavailable.",
+  "data": [],
+  "errors": {"items": ["Insufficient stock or product unavailable."]}
+}
+```
+
+Payment and supplier endpoints may return plain `{"detail": "..."}` JSON.
+
+## Common errors
+
+| Message | Endpoint | Cause |
+| --- | --- | --- |
+| `Authentication credentials were not provided.` | Any protected | Missing `Authorization` header |
+| `Given token not valid for any token type` | Any protected | Expired/invalid access token: refresh |
+| `You do not have permission to perform this action.` | Staff endpoints | Not staff |
+| `Not found.` | Detail routes | Wrong ID, or another user's object |
+| `Idempotency-Key was already used for a different order request.` | Create order | Key reused with a different body |
+| `Insufficient stock or product unavailable.` | Create order | Stock ran out or product hidden |
+| `All items must use the same currency.` | Create order | Mixed IRT and USD products |
+| `Only pending orders can be cancelled; payment may require reconciliation.` | Cancel | Payment already started |
+| `Payment gateway is unavailable or not configured.` | Initiate payment | Gateway disabled or not configured |
+| `Gateway outcome uncertain; reconciliation required.` | Initiate payment | Do not retry a new payment: contact support |
+| `Invalid notification.` | IPN | Bad or missing signature |
+
+<Note>
+  Server errors never include exception text, paths or credentials. If you need
+  support, send the request ID, timestamp and endpoint, never your token or
+  password.
+</Note>

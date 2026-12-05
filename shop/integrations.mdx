@@ -1,0 +1,43 @@
+---
+title: "Integrations"
+description: "Supplier catalog import and the supplier delivery endpoint."
+---
+
+## Supplier catalog
+
+The shop resells digital goods from two suppliers, AIX and Akunding. Their
+catalogs are imported by an operator command (`python manage.py sync_suppliers`)
+into the shop catalog; customer clients only see normal products.
+
+Imported prices are supplier USDT prices with a margin, and supplier stock is
+advisory: an operator reviews and activates products and sets sellable stock.
+
+## Supplier delivery endpoint
+
+`GET /api/v1/shop/suppliers/items/{order_item_id}/delivery/` (authenticated)
+
+Currently **always returns 404**, for every user including the order owner and
+staff. It exists as a reserved, authenticated route; delivery codes will only be
+released after a reviewed payment-ledger integration. Do not build a client that
+depends on it returning content yet.
+
+## Not available yet
+
+These are planned but not implemented, so do not build against them:
+
+- paying an order from the wallet balance,
+- receiving purchased supplier codes/accounts through the API,
+- automatic supplier purchase after payment,
+- applying discount codes at checkout,
+- email/phone verification and password reset,
+- GCAT central login in production.
+
+## Health endpoints
+
+| Path | Purpose |
+| --- | --- |
+| `GET /health/` | Liveness: the process answers |
+| `GET /ready/` | Readiness: the database answers (`503` if not) |
+
+Both return `{"status": "ok"}` with `Cache-Control: no-store`, and never expose
+internal details.

@@ -1,0 +1,81 @@
+---
+title: "Payments"
+description: "Start a payment for an order. ZarinPal for IRT, NOWPayments for USD."
+---
+
+Payment gateways are **disabled by default** and become available only when the
+operator configures real credentials. Until then `initiate` returns `503`.
+
+## Initiate payment
+
+`POST /api/v1/shop/payments/initiate/` (authenticated, JSON only)
+
+```json
+{"order_id": "c0e88cef-6e35-4fa0-831e-f7699853b789"}
+```
+
+Only `order_id` is accepted; any extra field is rejected with `400`.
+
+The gateway is chosen from the order currency:
+
+| Order currency | Gateway |
+| --- | --- |
+| `IRT` | ZarinPal |
+| `USD` | NOWPayments |
+
+Success (`201` new, `200` existing):
+
+```json
+{
+  "payment_id": "uuid",
+  "order_id": "uuid",
+  "provider": "zarinpal",
+  "status": "pending",
+  "amount": "125000",
+  "currency": "IRT",
+  "payment_url": "https://payment.zarinpal.com/pg/StartPay/..."
+}
+```
+
+For NOWPayments the response includes `pay_address`, `pay_amount`,
+`pay_currency` and `pay_extra_id` instead of `payment_url`.
+
+The order moves to `payment_pending`. The client can never set the amount or
+the payment status.
+
+### Errors
+
+| Code | Meaning |
+| --- | --- |
+| `400` | Invalid or extra fields, invalid `order_id` |
+| `401` | Not signed in |
+| `404` | Order not found or not yours |
+| `409` | Order not payable / payment in progress / requires reconciliation |
+| `503` | Gateway not configured, or the gateway outcome is uncertain |
+
+<Danger>
+  On `503` "uncertain", do not start a second payment. The payment may exist at
+  the gateway; it is marked for manual reconciliation. Contact support.
+</Danger>
+
+## ZarinPal callback
+
+`GET /api/v1/shop/payments/zarinpal/callback/?Authority=...&Status=OK`
+
+Called by ZarinPal, not by clients. The server verifies the payment with the
+gateway before marking anything paid. Replay is safe.
+
+## NOWPayments IPN
+
+`POST /api/v1/shop/payments/nowpayments/ipn/`
+
+Called by NOWPayments. The body must carry a valid `x-nowpayments-sig` HMAC-SHA512
+signature; unsigned or mismatched notifications are rejected (`400`). Order,
+amount and currency are cross-checked, then the server independently confirms the
+payment before settling. Automatic settlement stays manual until the operator
+approves NOWPayments settlement semantics in sandbox.
+
+<Note>
+  Never send users' payment notifications through your own client; the gateways
+  call these endpoints directly.
+</Note>
